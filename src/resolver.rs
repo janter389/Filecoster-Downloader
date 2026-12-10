@@ -49,7 +49,7 @@ pub struct Parsed {
 pub fn parse_links(text: &str) -> Vec<Parsed> {
     static RE: OnceLock<Regex> = OnceLock::new();
     let re = RE.get_or_init(|| {
-        Regex::new(r"(?i)(?:https?://)?(?:[a-z0-9-]+\.)*filecoster\.com/(d|s|e|f)/([A-Za-z0-9_-]+)")
+        Regex::new(r"(?i)(?:https?://)?(?:[a-z0-9-]+\.)*detik\.watch/(d|s|e|f)/([A-Za-z0-9_-]+)")
             .unwrap()
     });
     let mut seen = HashSet::new();
@@ -67,7 +67,7 @@ pub fn parse_links(text: &str) -> Vec<Parsed> {
             } else {
                 LinkKind::Single
             },
-            url: format!("https://filecoster.com/{seg}/{code}"),
+            url: format!("https://detik.watch/{seg}/{code}"),
             code,
         });
     }
