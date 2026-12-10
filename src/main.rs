@@ -1302,7 +1302,7 @@ impl eframe::App for App {
                             std::thread::spawn(move || {
                                 let mut found = 0;
                                 for code in folders {
-                                    let url = format!("https://filecoster.com/f/{code}");
+                                    let url = format!("https://detik.watch/f/{code}");
                                     if let Ok((files, _)) =
                                         resolver::crawl_folder(&sh.agent, &url, false)
                                     {
