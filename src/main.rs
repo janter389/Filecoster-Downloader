@@ -1298,15 +1298,9 @@ if reference_txt {
                     Ok(text) => {
                         const DEFAULT_HOST: &str = "filecoster.local";
                         let extract_host = |raw: &str| -> String {
-                            let without_scheme = raw
-                                .split_once("://")
-                                .map(|(_, rest)| rest)
-                                .unwrap_or(raw);
-                            let host = without_scheme
-                                .split('/')
-                                .next()
-                                .unwrap_or("")
-                                .trim();
+                            let without_scheme =
+                                raw.split_once("://").map(|(_, rest)| rest).unwrap_or(raw);
+                            let host = without_scheme.split('/').next().unwrap_or("").trim();
                             if host.is_empty() {
                                 DEFAULT_HOST.to_string()
                             } else {
