@@ -1273,7 +1273,21 @@ impl eframe::App for App {
                 }
             }
         }
-        if reference_txt {
+		const DEFAULT_HOST: &str = "filecoster.local";
+
+fn extract_host(raw: &str) -> &str {
+    let without_scheme = raw
+        .split_once("://")
+        .map(|(_, rest)| rest)
+        .unwrap_or(raw);
+    without_scheme
+        .split('/')
+        .next()
+        .unwrap_or("")
+        .trim()
+}
+
+if reference_txt {
             // the links of the videos we already have: they are never downloaded again
             if let Some(p) = rfd::FileDialog::new()
                 .add_filter("Text file", &["txt", "csv", "md", "url", "list", "log"])
@@ -1282,27 +1296,47 @@ impl eframe::App for App {
             {
                 match fs::read_to_string(&p) {
                     Ok(text) => {
+                        const DEFAULT_HOST: &str = "filecoster.local";
+                        let extract_host = |raw: &str| -> String {
+                            let without_scheme = raw
+                                .split_once("://")
+                                .map(|(_, rest)| rest)
+                                .unwrap_or(raw);
+                            let host = without_scheme
+                                .split('/')
+                                .next()
+                                .unwrap_or("")
+                                .trim();
+                            if host.is_empty() {
+                                DEFAULT_HOST.to_string()
+                            } else {
+                                host.to_string()
+                            }
+                        };
+
                         let parsed = resolver::parse_links(&text);
                         let videos: Vec<String> = parsed
                             .iter()
                             .filter(|p| p.kind == model::LinkKind::Single)
                             .map(|p| p.code.clone())
                             .collect();
-                        let folders: Vec<String> = parsed
+                        let folders: Vec<(String, String)> = parsed
                             .iter()
                             .filter(|p| p.kind == model::LinkKind::Folder)
-                            .map(|p| p.code.clone())
+                            .map(|p| (extract_host(&p.url), p.code.clone()))
                             .collect();
+                        let folder_codes: Vec<String> =
+                            folders.iter().map(|(_, code)| code.clone()).collect();
                         let n = self.shared.lock().add_used(videos);
-                        let nf = self.shared.lock().add_used_folders(folders.clone());
+                        let nf = self.shared.lock().add_used_folders(folder_codes);
                         // a folder in the reference means "I have everything in it":
                         // look inside it so that single links of that folder are skipped too
                         if !folders.is_empty() {
                             let sh = self.shared.clone();
                             std::thread::spawn(move || {
                                 let mut found = 0;
-                                for code in folders {
-                                    let url = format!("https://detik.watch/f/{code}");
+                                for (host, code) in folders {
+                                    let url = format!("https://{host}/f/{code}");
                                     if let Ok((files, _)) =
                                         resolver::crawl_folder(&sh.agent, &url, false)
                                     {
