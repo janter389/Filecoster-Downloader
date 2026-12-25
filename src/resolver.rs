@@ -50,9 +50,9 @@ pub fn parse_links(text: &str) -> Vec<Parsed> {
     static RE: OnceLock<Regex> = OnceLock::new();
     let re = RE.get_or_init(|| {
         Regex::new(
-            r"(?i)(?:https?://)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/(d|s|e|f)/([A-Za-z0-9_-]+)",
+            r"(?im)(?:https?://)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/(d|s|e|f)/([A-Za-z0-9_-]+)",
         )
-        .unwrap()
+        .expect("valid link regex")
     });
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -61,7 +61,7 @@ pub fn parse_links(text: &str) -> Vec<Parsed> {
         let seg = c[2].to_ascii_lowercase();
         // the codes on the site are lower case: /D/ABC and /d/abc are the same video
         let code = c[3].to_ascii_lowercase();
-        if !seen.insert((host.clone(), seg.clone(), code.clone())) {
+        if !seen.insert((seg.clone(), code.clone())) {
             continue;
         }
         out.push(Parsed {
