@@ -49,16 +49,19 @@ pub struct Parsed {
 pub fn parse_links(text: &str) -> Vec<Parsed> {
     static RE: OnceLock<Regex> = OnceLock::new();
     let re = RE.get_or_init(|| {
-        Regex::new(r"(?i)(?:https?://)?(?:[a-z0-9-]+\.)*detik\.watch/(d|s|e|f)/([A-Za-z0-9_-]+)")
-            .unwrap()
+        Regex::new(
+            r"(?i)(?:https?://)?(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/(d|s|e|f)/([A-Za-z0-9_-]+)",
+        )
+        .unwrap()
     });
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     for c in re.captures_iter(text) {
-        let seg = c[1].to_ascii_lowercase();
+        let host = c[1].to_ascii_lowercase();
+        let seg = c[2].to_ascii_lowercase();
         // the codes on the site are lower case: /D/ABC and /d/abc are the same video
-        let code = c[2].to_ascii_lowercase();
-        if !seen.insert((seg.clone(), code.clone())) {
+        let code = c[3].to_ascii_lowercase();
+        if !seen.insert((host.clone(), seg.clone(), code.clone())) {
             continue;
         }
         out.push(Parsed {
@@ -67,7 +70,7 @@ pub fn parse_links(text: &str) -> Vec<Parsed> {
             } else {
                 LinkKind::Single
             },
-            url: format!("https://detik.watch/{seg}/{code}"),
+            url: format!("https://{host}/{seg}/{code}"),
             code,
         });
     }
