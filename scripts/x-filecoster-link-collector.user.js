@@ -18,7 +18,7 @@
 
   /* ---------------------------- CONFIG ---------------------------- */
   const STORE_KEY = 'fc_collected_links_v1';
-  const TARGET_HOST = 'detik.watch';
+  const TARGET_HOST = ''
 
   // Link "type" = the segment after the domain (f, e, d, s, ...).
   // {1,2} = 1 or 2 letters. Raise it (e.g. {1,3}) if longer types appear.
@@ -36,12 +36,12 @@
   // without https:// and www. Group 3 catches the "…" X adds when it shortens
   // a long link.
 const LINK_RE = new RegExp(
-    '(?<![A-Za-z0-9.\\-])(?:https?:\\/\\/)?(?:www\\.)?(?:tribunvideo\\.com|detik\\.watch)\\/(' +
-      TYPE_PATTERN +
-      ')\\/([A-Za-z0-9_\\-]+)(…|\\.\\.\\.)?',
-    'g'
-  );
-  const DOMAIN_HINT_RE = /tribunvideo\.com|detik\.watch/i;
+  '(?<![A-Za-z0-9.\\-])(?:https?:\\/\\/)?(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}\\/(' +
+    TYPE_PATTERN +
+    ')\\/([A-Za-z0-9_\\-]+)(…|\\.\\.\\.)?',
+  'g'
+);
+ const DOMAIN_HINT_RE = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\//i;
   const TCO_RE = /^https?:\/\/t\.co\//i;
 
   let cache = new Set(GM_getValue(STORE_KEY, []));
