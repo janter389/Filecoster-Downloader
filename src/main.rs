@@ -591,7 +591,17 @@ fn fmt_duration(secs: u64) -> String {
         format!("{s}s")
     }
 }
-
+fn extract_host(raw: &str) -> &str {
+	let without_scheme = raw
+		.split_once("://")
+		.map(|(_, rest)| rest)
+		.unwrap_or(raw);
+	without_scheme
+		.split('/')
+		.next()
+		.unwrap_or("")
+		.trim()
+}
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.schedule();
@@ -1273,21 +1283,11 @@ impl eframe::App for App {
                 }
             }
         }
-		const DEFAULT_HOST: &str = "filecoster.local";
 
-fn extract_host(raw: &str) -> &str {
-    let without_scheme = raw
-        .split_once("://")
-        .map(|(_, rest)| rest)
-        .unwrap_or(raw);
-    without_scheme
-        .split('/')
-        .next()
-        .unwrap_or("")
-        .trim()
-}
 
-if reference_txt {
+		
+
+		if reference_txt {
             // the links of the videos we already have: they are never downloaded again
             if let Some(p) = rfd::FileDialog::new()
                 .add_filter("Text file", &["txt", "csv", "md", "url", "list", "log"])
